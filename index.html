@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Grade Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 text-gray-800">
+  <div class="max-w-xl mx-auto mt-20 bg-white p-8 rounded-2xl shadow text-center">
+    <h1 class="text-2xl font-bold mb-4">🎓 Student Grade Portal</h1>
+    <input id="studentID" placeholder="Enter your Student ID"
+           class="border p-2 rounded w-full mb-4" />
+    <button onclick="fetchGrades()"
+            class="bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700">
+      View Grades
+    </button>
+
+    <div id="result" class="mt-6 text-left"></div>
+  </div>
+
+  <script>
+    // 🔗 Paste your Google Apps Script web app URL below
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzOoDTPTdO9wOMsPXilNi4W96EIwoAsB5gInuRfgx8_Kjyd40AgVXDwOF1QM5kN32iO/exec";
+
+    async function fetchGrades() {
+      const id = document.getElementById("studentID").value.trim();
+      const result = document.getElementById("result");
+      result.innerHTML = "<p class='text-gray-500'>Loading...</p>";
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?id=${encodeURIComponent(id)}`);
+        const data = await res.json();
+
+        if (data.error) {
+          result.innerHTML = `<p class='text-red-600'>${data.error}</p>`;
+          return;
+        }
+
+        let html = `<h2 class='text-xl font-semibold mb-2'>${data.student}</h2>`;
+        html += "<table class='min-w-full border border-gray-300 mb-4'><tr class='bg-gray-200'><th class='border p-2'>Subject</th><th class='border p-2'>Grade</th></tr>";
+        data.grades.forEach(g => {
+          html += `<tr><td class='border p-2'>${g.Subject}</td><td class='border p-2'>${g.Grade}</td></tr>`;
+        });
+        html += `</table><p><strong>Average:</strong> ${data.average}</p>`;
+        result.innerHTML = html;
+
+      } catch (err) {
+        result.innerHTML = `<p class='text-red-600'>Error: ${err.message}</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
